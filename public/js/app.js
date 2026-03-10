@@ -31,6 +31,75 @@ let idleTimer = null;
 let lastHash = '';
 let currentMode = 'Fast';
 let chatIsOpen = true; // Track if a chat is currently open
+let firstSnapshotLoaded = false; // Track if we've gotten our first snapshot
+let skeletonTimeoutId = null; // Timer for "Still waiting" message
+let wsRetryCount = 0; // WebSocket reconnection counter
+let connectionBannerTimeout = null; // Auto-hide timer for connection banner
+
+// --- Connection Banner Elements ---
+const connectionBanner = document.getElementById('connectionBanner');
+const connectionIcon = document.getElementById('connectionIcon');
+const connectionMsg = document.getElementById('connectionMsg');
+const connectionRetry = document.getElementById('connectionRetry');
+
+// --- Toast System (UC-11) ---
+function showToast(message, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+
+    const icons = { success: '✓', error: '✕', info: 'ℹ' };
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `<span class="toast-icon">${icons[type] || ''}</span>${message}`;
+    toast.addEventListener('click', () => {
+        toast.style.animation = 'toastOut 0.3s forwards';
+        setTimeout(() => toast.remove(), 300);
+    });
+    container.appendChild(toast);
+
+    // Max 2 toasts visible
+    while (container.children.length > 2) {
+        container.firstChild.remove();
+    }
+
+    const duration = type === 'error' ? 5000 : 3000;
+    setTimeout(() => {
+        if (toast.parentNode) {
+            toast.style.animation = 'toastOut 0.3s forwards';
+            setTimeout(() => toast.remove(), 300);
+        }
+    }, duration);
+}
+
+// --- Connection Banner (UC-10) ---
+function showConnectionBanner(state, message, retryNum) {
+    if (!connectionBanner) return;
+
+    // Clear previous auto-hide
+    clearTimeout(connectionBannerTimeout);
+
+    connectionBanner.className = `connection-banner show ${state}`;
+    connectionIcon.textContent = state === 'connected' ? '✓' : state === 'error' ? '✕' : '⟳';
+    connectionMsg.textContent = message;
+    connectionRetry.textContent = retryNum ? `Retry ${retryNum}/5...` : '';
+
+    // Auto-hide success after 3s
+    if (state === 'connected') {
+        connectionBannerTimeout = setTimeout(() => {
+            connectionBanner.classList.remove('show');
+        }, 3000);
+    }
+
+    // Show refresh action if disconnected > 30s
+    if (state === 'error' && retryNum >= 5) {
+        connectionRetry.innerHTML = '<button class="connection-banner-action" onclick="location.reload()">Refresh</button>';
+    }
+}
+
+function hideConnectionBanner() {
+    if (!connectionBanner) return;
+    connectionBanner.classList.remove('show');
+}
 
 
 // --- Auth Utilities ---
@@ -130,7 +199,7 @@ const MODELS = [
     "GPT-OSS 120B (Medium)"
 ];
 
-// --- WebSocket ---
+// --- WebSocket (enhanced with UC-10 connection state) ---
 function connectWebSocket() {
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     ws = new WebSocket(`${protocol}//${window.location.host}`);
@@ -139,6 +208,13 @@ function connectWebSocket() {
         console.log('WS Connected');
         updateStatus(true);
         loadSnapshot();
+
+        // Connection banner: show success if we were reconnecting
+        if (wsRetryCount > 0) {
+            showConnectionBanner('connected', 'Connected ✓');
+            showToast('Connection restored', 'success');
+        }
+        wsRetryCount = 0;
     };
 
     ws.onmessage = (event) => {
@@ -155,7 +231,18 @@ function connectWebSocket() {
     ws.onclose = () => {
         console.log('WS Disconnected');
         updateStatus(false);
-        setTimeout(connectWebSocket, 2000);
+        wsRetryCount++;
+
+        // Connection banner feedback
+        if (wsRetryCount >= 5) {
+            showConnectionBanner('error', 'Connection lost', wsRetryCount);
+        } else {
+            showConnectionBanner('reconnecting', 'Reconnecting...', wsRetryCount);
+        }
+
+        // Exponential backoff capped at 10s
+        const delay = Math.min(2000 * wsRetryCount, 10000);
+        setTimeout(connectWebSocket, delay);
     };
 }
 
@@ -169,6 +256,29 @@ function updateStatus(connected) {
         statusDot.classList.add('disconnected');
         statusText.textContent = 'Reconnecting';
     }
+}
+
+// --- Skeleton Loader (UC-04) ---
+function showSkeleton() {
+    const skeleton = document.getElementById('skeletonLoader');
+    if (skeleton) skeleton.style.display = '';
+
+    // Start 5s timeout for "Still waiting" message
+    clearTimeout(skeletonTimeoutId);
+    skeletonTimeoutId = setTimeout(() => {
+        const timeoutMsg = document.getElementById('skeletonTimeout');
+        if (timeoutMsg && !firstSnapshotLoaded) {
+            timeoutMsg.style.display = '';
+        }
+    }, 5000);
+}
+
+function hideSkeleton() {
+    const skeleton = document.getElementById('skeletonLoader');
+    if (skeleton) skeleton.style.display = 'none';
+    clearTimeout(skeletonTimeoutId);
+    const timeoutMsg = document.getElementById('skeletonTimeout');
+    if (timeoutMsg) timeoutMsg.style.display = 'none';
 }
 
 // --- Rendering ---
@@ -185,6 +295,7 @@ async function loadSnapshot() {
             if (response.status === 503) {
                 // No snapshot available - likely no chat open
                 chatIsOpen = false;
+                hideSkeleton();
                 showEmptyState();
                 return;
             }
@@ -219,14 +330,14 @@ async function loadSnapshot() {
             document.head.appendChild(styleTag);
         }
 
-        const darkModeOverrides = '/* --- BASE SNAPSHOT CSS --- */\n' +
+        const themeOverrides = '/* --- BASE SNAPSHOT CSS --- */\n' +
             data.css +
-            '\n\n/* --- FORCE DARK MODE OVERRIDES --- */\n' +
+            '\n\n/* --- LIGHT THEME OVERRIDES --- */\n' +
             ':root {\n' +
-            '    --bg-app: #0f172a;\n' +
-            '    --text-main: #f8fafc;\n' +
-            '    --text-muted: #94a3b8;\n' +
-            '    --border-color: #334155;\n' +
+            '    --bg-app: #f8fafc;\n' +
+            '    --text-main: #0f172a;\n' +
+            '    --text-muted: #64748b;\n' +
+            '    --border-color: #e2e8f0;\n' +
             '}\n' +
             '\n' +
             '#conversation, #chat, #cascade {\n' +
@@ -252,14 +363,15 @@ async function loadSnapshot() {
             '    color: inherit !important;\n' +
             '}\n' +
             '\n' +
-            '/* Force black inline text to white */\n' +
-            '[style*="color: rgb(0, 0, 0)"], [style*="color: black"],\n' +
-            '[style*="color:#000"], [style*="color: #000"] {\n' +
-            '    color: #e2e8f0 !important;\n' +
+            '/* Force white inline text to dark for light theme */\n' +
+            '[style*="color: rgb(255, 255, 255)"], [style*="color: white"],\n' +
+            '[style*="color:#fff"], [style*="color: #fff"],\n' +
+            '[style*="color: rgb(248, 250, 252)"], [style*="color: rgb(226, 232, 240)"] {\n' +
+            '    color: #0f172a !important;\n' +
             '}\n' +
             '\n' +
             '#conversation a, #chat a, #cascade a {\n' +
-            '    color: #60a5fa !important;\n' +
+            '    color: #4f46e5 !important;\n' +
             '    text-decoration: underline;\n' +
             '}\n' +
             '\n' +
@@ -288,18 +400,18 @@ async function loadSnapshot() {
             ':not(pre) > code {\n' +
             '    padding: 0px 2px !important;\n' +
             '    border-radius: 2px !important;\n' +
-            '    background-color: rgba(255, 255, 255, 0.1) !important;\n' +
+            '    background-color: rgba(0, 0, 0, 0.06) !important;\n' +
             '    font-size: 0.82em !important;\n' +
             '    line-height: 1 !important;\n' +
             '    white-space: normal !important;\n' +
             '}\n' +
             '\n' +
             'pre, code, .monaco-editor-background, [class*="terminal"] {\n' +
-            '    background-color: #1e293b !important;\n' +
-            '    color: #e2e8f0 !important;\n' +
+            '    background-color: #f1f5f9 !important;\n' +
+            '    color: #334155 !important;\n' +
             '    font-family: \'JetBrains Mono\', monospace !important;\n' +
             '    border-radius: 3px;\n' +
-            '    border: 1px solid #334155;\n' +
+            '    border: 1px solid #e2e8f0;\n' +
             '}\n' +
             '                \n' +
             '/* Multi-line Code Block - Minimal */\n' +
@@ -325,7 +437,7 @@ async function loadSnapshot() {
             '    padding: 0px 4px !important;\n' +
             '    margin: 0px !important;\n' +
             '    vertical-align: middle !important;\n' +
-            '    background-color: #1e293b !important;\n' +
+            '    background-color: #f1f5f9 !important;\n' +
             '    font-size: 0.85em !important;\n' +
             '}\n' +
             '                \n' +
@@ -348,8 +460,8 @@ async function loadSnapshot() {
             '    position: absolute !important;\n' +
             '    top: 2px !important;\n' +
             '    right: 2px !important;\n' +
-            '    background: rgba(30, 41, 59, 0.5) !important;\n' +
-            '    color: #94a3b8 !important;\n' +
+            '    background: rgba(0, 0, 0, 0.06) !important;\n' +
+            '    color: #64748b !important;\n' +
             '    border: none !important;\n' +
             '    width: 24px !important; \n' +
             '    height: 24px !important;\n' +
@@ -367,8 +479,8 @@ async function loadSnapshot() {
             '                \n' +
             '.mobile-copy-btn:hover,\n' +
             '.mobile-copy-btn:focus {\n' +
-            '    background: rgba(59, 130, 246, 0.2) !important;\n' +
-            '    color: #60a5fa !important;\n' +
+            '    background: rgba(99, 102, 241, 0.15) !important;\n' +
+            '    color: #4f46e5 !important;\n' +
             '}\n' +
             '                \n' +
             '.mobile-copy-btn svg {\n' +
@@ -380,9 +492,9 @@ async function loadSnapshot() {
             '}\n' +
             '                \n' +
             'blockquote {\n' +
-            '    border-left: 3px solid #3b82f6 !important;\n' +
-            '    background: rgba(59, 130, 246, 0.1) !important;\n' +
-            '    color: #cbd5e1 !important;\n' +
+            '    border-left: 3px solid #6366f1 !important;\n' +
+            '    background: rgba(99, 102, 241, 0.08) !important;\n' +
+            '    color: #334155 !important;\n' +
             '    padding: 8px 12px !important;\n' +
             '    margin: 8px 0 !important;\n' +
             '}\n' +
@@ -390,26 +502,69 @@ async function loadSnapshot() {
             'table {\n' +
             '    border-collapse: collapse !important;\n' +
             '    width: 100% !important;\n' +
-            '    border: 1px solid #334155 !important;\n' +
+            '    border: 1px solid #e2e8f0 !important;\n' +
             '}\n' +
             'th, td {\n' +
-            '    border: 1px solid #334155 !important;\n' +
+            '    border: 1px solid #e2e8f0 !important;\n' +
             '    padding: 8px !important;\n' +
-            '    color: #e2e8f0 !important;\n' +
+            '    color: #334155 !important;\n' +
             '}\n' +
             '\n' +
             '::-webkit-scrollbar {\n' +
             '    width: 0 !important;\n' +
             '}\n' +
             '                \n' +
-            '[style*="background-color: rgb(255, 255, 255)"],\n' +
-            '[style*="background-color: white"],\n' +
-            '[style*="background: white"] {\n' +
+            '/* Force dark backgrounds to transparent in light theme */\n' +
+            '[style*="background-color: rgb(15, 23, 42)"],\n' +
+            '[style*="background-color: rgb(30, 41, 59)"],\n' +
+            '[style*="background-color: rgb(9, 14, 23)"] {\n' +
             '    background-color: transparent !important;\n' +
+            '}' +
+            '\n\n/* --- UC-05: Code Block Headers --- */\n' +
+            '.code-header {\n' +
+            '    display: flex !important;\n' +
+            '    justify-content: space-between !important;\n' +
+            '    align-items: center !important;\n' +
+            '    padding: 4px 8px !important;\n' +
+            '    background: rgba(0, 0, 0, 0.04) !important;\n' +
+            '    border-bottom: 1px solid #e2e8f0 !important;\n' +
+            '    border-radius: 3px 3px 0 0 !important;\n' +
+            '    margin: 0 !important;\n' +
+            '}\n' +
+            '.code-lang-badge {\n' +
+            '    color: #64748b !important;\n' +
+            '    font-family: "JetBrains Mono", monospace !important;\n' +
+            '    font-size: 10px !important;\n' +
+            '    text-transform: uppercase !important;\n' +
+            '    letter-spacing: 0.5px !important;\n' +
+            '}\n' +
+            '.code-header .mobile-copy-btn {\n' +
+            '    position: static !important;\n' +
+            '    width: auto !important;\n' +
+            '    height: auto !important;\n' +
+            '    padding: 2px 6px !important;\n' +
+            '    font-size: 10px !important;\n' +
+            '}\n' +
+            'pre.has-code-header {\n' +
+            '    border-top-left-radius: 0 !important;\n' +
+            '    border-top-right-radius: 0 !important;\n' +
+            '    margin-top: 0 !important;\n' +
             '}';
-        styleTag.textContent = darkModeOverrides;
-        chatContent.innerHTML = data.html;
+        styleTag.textContent = themeOverrides;
 
+        // Hide skeleton, show content with fade
+        hideSkeleton();
+        chatContent.innerHTML = data.html;
+        if (!firstSnapshotLoaded) {
+            chatContent.classList.add('loaded');
+            firstSnapshotLoaded = true;
+        }
+
+        // Detect generation state for contextual STOP button (UC-01)
+        const isGenerating = chatContent.querySelector('[class*="thinking"], [class*="Thinking"], .streaming, [data-generating]') ||
+            chatContent.textContent.includes('Thinking...') ||
+            chatContent.textContent.includes('Generating...');
+        stopBtn.classList.toggle('active', !!isGenerating);
 
         // Add mobile copy buttons to all code blocks
         addMobileCopyButtons();
@@ -434,95 +589,71 @@ async function loadSnapshot() {
     }
 }
 
-// --- Mobile Code Block Copy Functionality ---
+// --- Mobile Code Block Copy Functionality (UC-05 Enhanced) ---
 function addMobileCopyButtons() {
-    // Find all pre elements (code blocks) in the chat
     const codeBlocks = chatContent.querySelectorAll('pre');
 
     codeBlocks.forEach((pre, index) => {
-        // Skip if already has our button
-        if (pre.querySelector('.mobile-copy-btn')) return;
+        // Skip if already processed
+        if (pre.querySelector('.mobile-copy-btn') || pre.dataset.processed) return;
+        pre.dataset.processed = 'true';
 
-        // Get the code text
         const codeElement = pre.querySelector('code') || pre;
         const textToCopy = (codeElement.textContent || codeElement.innerText).trim();
-
-        // Check if there's a newline character in the TRIMMED text
-        // This ensures single-line blocks with trailing newlines don't get buttons
         const hasNewline = /\n/.test(textToCopy);
 
-        // If it's a single line code block, don't add the copy button
         if (!hasNewline) {
             pre.classList.remove('has-copy-btn');
             pre.classList.add('single-line-pre');
             return;
         }
 
-        // Add class for padding
-        pre.classList.remove('single-line-pre');
-        pre.classList.add('has-copy-btn');
+        // UC-05: Detect language from class
+        const langMatch = (codeElement.className || '').match(/language-(\w+)/);
+        const lang = langMatch ? langMatch[1] : '';
 
-        // Create the copy button (icon only)
+        // Create copy button
         const copyBtn = document.createElement('button');
         copyBtn.className = 'mobile-copy-btn';
-        copyBtn.setAttribute('data-code-index', index);
         copyBtn.setAttribute('aria-label', 'Copy code');
         copyBtn.innerHTML = `
-            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px">
                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
             </svg>
-            `;
+        `;
 
-        // Add click handler for copy
+        // Copy click handler
         copyBtn.addEventListener('click', async (e) => {
             e.preventDefault();
             e.stopPropagation();
-
             const success = await copyToClipboard(textToCopy);
-
             if (success) {
-                // Visual feedback - show checkmark
-                copyBtn.classList.add('copied');
-                copyBtn.innerHTML = `
-            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-            `;
-
-                // Reset after 2 seconds
+                copyBtn.innerHTML = '<svg viewBox="0 0 24 24" style="width:14px;height:14px"><polyline points="20 6 9 17 4 12" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>';
+                if (navigator.vibrate) navigator.vibrate(10);
                 setTimeout(() => {
-                    copyBtn.classList.remove('copied');
-                    copyBtn.innerHTML = `
-            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                        </svg>
-            `;
-                }, 2000);
-            } else {
-                // Show X icon briefly on error
-                copyBtn.innerHTML = `
-            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                        <line x1="6" y1="6" x2="18" y2="18"></line>
-                    </svg>
-            `;
-                setTimeout(() => {
-                    copyBtn.innerHTML = `
-            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                        </svg>
-            `;
+                    copyBtn.innerHTML = '<svg viewBox="0 0 24 24" style="width:14px;height:14px" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
                 }, 2000);
             }
         });
 
-        // Insert button into pre element
-        pre.appendChild(copyBtn);
+        // UC-05: If we have a language, create a header bar
+        if (lang) {
+            const header = document.createElement('div');
+            header.className = 'code-header';
+            header.innerHTML = `<span class="code-lang-badge">${lang}</span>`;
+            header.appendChild(copyBtn);
+            pre.parentNode.insertBefore(header, pre);
+            pre.classList.add('has-code-header');
+            pre.classList.remove('has-copy-btn');
+        } else {
+            // No language: put copy button inside pre (original behavior)
+            pre.classList.add('has-copy-btn');
+            pre.appendChild(copyBtn);
+        }
     });
 }
+
 
 // --- Cross-platform Clipboard Copy ---
 async function copyToClipboard(text) {
@@ -631,13 +762,16 @@ async function sendMessage() {
         setTimeout(checkChatStatus, 1000);
 
         // Don't revert the input - if user sees the message in chat, it was sent
-        // Only log errors for debugging, don't show alert popups
         if (!res.ok) {
             console.warn('Send response not ok, but message may have been sent:', await res.json().catch(() => ({})));
+            showToast('Message may not have been sent', 'error');
+        } else {
+            showToast('Message sent', 'success');
         }
     } catch (e) {
         // Network error - still try to refresh in case it went through
         console.error('Send error:', e);
+        showToast('Send failed — retrying...', 'error');
         setTimeout(loadSnapshot, 500);
     } finally {
         sendBtn.disabled = false;
@@ -664,6 +798,24 @@ messageInput.addEventListener('keydown', (e) => {
 messageInput.addEventListener('input', function () {
     this.style.height = 'auto';
     this.style.height = (this.scrollHeight) + 'px';
+
+    // UC-09: Character counter
+    const charCount = document.getElementById('charCount');
+    if (charCount) {
+        const len = this.value.length;
+        if (len > 500) {
+            charCount.textContent = `${len}/5000`;
+            charCount.style.display = '';
+        } else {
+            charCount.style.display = 'none';
+        }
+    }
+
+    // UC-09: Send button glow when text present
+    sendBtn.classList.toggle('has-text', this.value.trim().length > 0);
+
+    // UC-09: Draft persistence
+    sessionStorage.setItem('messageDraft', this.value);
 });
 
 // --- Scroll Sync to Desktop ---
@@ -745,11 +897,13 @@ stopBtn.addEventListener('click', async () => {
         const res = await fetchWithAuth('/stop', { method: 'POST' });
         const data = await res.json();
         if (data.success) {
-            // alert('Stopped');
+            showToast('Generation stopped', 'info');
         } else {
-            // alert('Error: ' + data.error);
+            showToast('Failed to stop: ' + (data.error || 'Unknown'), 'error');
         }
-    } catch (e) { }
+    } catch (e) {
+        showToast('Stop failed', 'error');
+    }
     setTimeout(() => stopBtn.style.opacity = '1', 500);
 });
 
@@ -763,14 +917,17 @@ async function startNewChat() {
         const data = await res.json();
 
         if (data.success) {
+            showToast('New chat started', 'success');
             // Reload snapshot to show new empty chat
             setTimeout(loadSnapshot, 500);
             setTimeout(loadSnapshot, 1000);
             setTimeout(checkChatStatus, 1500);
         } else {
+            showToast('Failed to start new chat', 'error');
             console.error('Failed to start new chat:', data.error);
         }
     } catch (e) {
+        showToast('New chat failed', 'error');
         console.error('New chat error:', e);
     }
 
@@ -912,13 +1069,16 @@ async function selectChat(title) {
         const data = await res.json();
 
         if (data.success) {
+            showToast(`Switched to: ${title}`, 'success');
             setTimeout(loadSnapshot, 300);
             setTimeout(loadSnapshot, 800);
             setTimeout(checkChatStatus, 1000);
         } else {
+            showToast('Failed to switch chat', 'error');
             console.error('Failed to select chat:', data.error);
         }
     } catch (e) {
+        showToast('Switch chat failed', 'error');
         console.error('Select chat error:', e);
     }
 }
@@ -1004,11 +1164,13 @@ modeBtn.addEventListener('click', () => {
                 currentMode = mode;
                 modeText.textContent = mode;
                 modeBtn.classList.toggle('active', mode === 'Planning');
+                showToast(`Mode: ${mode}`, 'success');
             } else {
-                alert('Error: ' + (data.error || 'Unknown'));
+                showToast('Failed to set mode: ' + (data.error || 'Unknown'), 'error');
                 modeText.textContent = currentMode;
             }
         } catch (e) {
+            showToast('Mode change failed', 'error');
             modeText.textContent = currentMode;
         }
     });
@@ -1027,24 +1189,30 @@ modelBtn.addEventListener('click', () => {
             const data = await res.json();
             if (data.success) {
                 modelText.textContent = model;
+                showToast(`Model: ${model}`, 'success');
             } else {
-                alert('Error: ' + (data.error || 'Unknown'));
+                showToast('Failed to set model: ' + (data.error || 'Unknown'), 'error');
                 modelText.textContent = prev;
             }
         } catch (e) {
+            showToast('Model change failed', 'error');
             modelText.textContent = prev;
         }
     });
 });
 
-// --- Viewport / Keyboard Handling ---
-// This fixes the issue where the keyboard hides the input or layout breaks
+// --- Viewport / Keyboard Handling (enhanced for bottom bar) ---
 if (window.visualViewport) {
     function handleResize() {
-        // Resize the body to match the visual viewport (screen minus keyboard)
         document.body.style.height = window.visualViewport.height + 'px';
 
-        // Scroll to bottom if keyboard opened
+        // Detect keyboard open/close for bottom bar
+        const bottomBar = document.getElementById('bottomBar');
+        const isKeyboardOpen = window.visualViewport.height < window.innerHeight * 0.75;
+        if (bottomBar) {
+            bottomBar.classList.toggle('keyboard-open', isKeyboardOpen);
+        }
+
         if (document.activeElement === messageInput) {
             setTimeout(scrollToBottom, 100);
         }
@@ -1052,13 +1220,12 @@ if (window.visualViewport) {
 
     window.visualViewport.addEventListener('resize', handleResize);
     window.visualViewport.addEventListener('scroll', handleResize);
-    handleResize(); // Init
+    handleResize();
 } else {
-    // Fallback for older browsers without visualViewport support
     window.addEventListener('resize', () => {
         document.body.style.height = window.innerHeight + 'px';
     });
-    document.body.style.height = window.innerHeight + 'px'; // Init
+    document.body.style.height = window.innerHeight + 'px';
 }
 
 // --- Remote Click Logic (Thinking/Thought) ---
@@ -1164,6 +1331,377 @@ chatContainer.addEventListener('click', async (e) => {
         }
     }
 });
+
+// ========================================
+// WAVE 2 — Bottom Bar, Bottom Sheet, Input
+// ========================================
+
+// --- Bottom Bar Tab Handlers (UC-02) ---
+const tabHome = document.getElementById('tabHome');
+const tabHistory = document.getElementById('tabHistory');
+const tabNewChat = document.getElementById('tabNewChat');
+const tabSettings = document.getElementById('tabSettings');
+
+function setActiveTab(activeId) {
+    document.querySelectorAll('.bottom-bar-item').forEach(item => {
+        item.classList.toggle('active', item.id === activeId);
+    });
+}
+
+if (tabHome) {
+    tabHome.addEventListener('click', () => {
+        setActiveTab('tabHome');
+        const historyLayer = document.getElementById('historyLayer');
+        if (historyLayer) historyLayer.classList.remove('show');
+    });
+}
+
+if (tabHistory) {
+    tabHistory.addEventListener('click', () => {
+        setActiveTab('tabHistory');
+        showChatHistory();
+    });
+}
+
+if (tabNewChat) {
+    tabNewChat.addEventListener('click', () => {
+        setActiveTab('tabHome');
+        startNewChat();
+    });
+}
+
+if (tabSettings) {
+    tabSettings.addEventListener('click', () => {
+        openBottomSheet();
+    });
+}
+
+// --- Refresh Chip in Settings Bar ---
+const refreshChip = document.getElementById('refreshChip');
+if (refreshChip) {
+    refreshChip.addEventListener('click', () => {
+        loadSnapshot();
+        fetchAppState();
+        showToast('Refreshed', 'info');
+    });
+}
+
+// --- Bottom Sheet (UC-08) ---
+const bottomSheet = document.getElementById('bottomSheet');
+const bottomSheetOverlay = document.getElementById('bottomSheetOverlay');
+const sheetModeSection = document.getElementById('sheetModeSection');
+const sheetModelSection = document.getElementById('sheetModelSection');
+let sheetDragStartY = 0;
+let sheetDragging = false;
+
+function openBottomSheet() {
+    if (!bottomSheet || !bottomSheetOverlay) return;
+
+    // Build Mode options
+    const modes = ['Fast', 'Planning'];
+    const modeOptionsHtml = modes.map(mode => `
+        <div class="bottom-sheet-option ${mode === currentMode ? 'selected' : ''}" data-value="${mode}" data-type="mode">
+            <div class="bottom-sheet-option-radio"></div>
+            <span>${mode}</span>
+        </div>
+    `).join('');
+    sheetModeSection.innerHTML = '<div class="bottom-sheet-section-label">Mode</div>' + modeOptionsHtml;
+
+    // Build Model options
+    const currentModel = modelText.textContent;
+    const modelOptionsHtml = MODELS.map(model => `
+        <div class="bottom-sheet-option ${model === currentModel ? 'selected' : ''}" data-value="${model}" data-type="model">
+            <div class="bottom-sheet-option-radio"></div>
+            <span>${model}</span>
+        </div>
+    `).join('');
+    sheetModelSection.innerHTML = '<div class="bottom-sheet-section-label">Model</div>' + modelOptionsHtml;
+
+    // Show
+    bottomSheetOverlay.classList.add('show');
+    requestAnimationFrame(() => {
+        bottomSheet.classList.add('show');
+    });
+
+    // Wire click handlers
+    bottomSheet.querySelectorAll('.bottom-sheet-option').forEach(opt => {
+        opt.addEventListener('click', () => handleSheetOptionClick(opt));
+    });
+}
+
+function closeBottomSheet() {
+    if (!bottomSheet || !bottomSheetOverlay) return;
+    bottomSheet.classList.remove('show');
+    setTimeout(() => {
+        bottomSheetOverlay.classList.remove('show');
+    }, 300);
+}
+
+async function handleSheetOptionClick(opt) {
+    const type = opt.dataset.type;
+    const value = opt.dataset.value;
+
+    if (type === 'mode') {
+        bottomSheet.querySelectorAll('[data-type="mode"]').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+
+        try {
+            const res = await fetchWithAuth('/set-mode', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ mode: value })
+            });
+            const data = await res.json();
+            if (data.success) {
+                currentMode = value;
+                modeText.textContent = value;
+                modeBtn.classList.toggle('active', value === 'Planning');
+                showToast(`Mode: ${value}`, 'success');
+            } else {
+                showToast('Failed to set mode', 'error');
+            }
+        } catch (e) {
+            showToast('Mode change failed', 'error');
+        }
+    } else if (type === 'model') {
+        const prev = modelText.textContent;
+        bottomSheet.querySelectorAll('[data-type="model"]').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+
+        try {
+            const res = await fetchWithAuth('/set-model', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ model: value })
+            });
+            const data = await res.json();
+            if (data.success) {
+                modelText.textContent = value;
+                showToast(`Model: ${value}`, 'success');
+            } else {
+                showToast('Failed to set model', 'error');
+                modelText.textContent = prev;
+            }
+        } catch (e) {
+            showToast('Model change failed', 'error');
+            modelText.textContent = prev;
+        }
+    }
+
+    setTimeout(closeBottomSheet, 200);
+}
+
+// Bottom sheet: overlay tap to close
+if (bottomSheetOverlay) {
+    bottomSheetOverlay.addEventListener('click', closeBottomSheet);
+}
+
+// Bottom sheet: drag-to-dismiss
+if (bottomSheet) {
+    bottomSheet.addEventListener('touchstart', (e) => {
+        const rect = bottomSheet.getBoundingClientRect();
+        if (e.touches[0].clientY - rect.top < 40) {
+            sheetDragStartY = e.touches[0].clientY;
+            sheetDragging = true;
+            bottomSheet.style.transition = 'none';
+        }
+    });
+
+    bottomSheet.addEventListener('touchmove', (e) => {
+        if (!sheetDragging) return;
+        const deltaY = e.touches[0].clientY - sheetDragStartY;
+        if (deltaY > 0) {
+            bottomSheet.style.transform = `translateY(${deltaY}px)`;
+        }
+    });
+
+    bottomSheet.addEventListener('touchend', (e) => {
+        if (!sheetDragging) return;
+        sheetDragging = false;
+        bottomSheet.style.transition = '';
+        const deltaY = (e.changedTouches[0]?.clientY || 0) - sheetDragStartY;
+        if (deltaY > 100) {
+            closeBottomSheet();
+        } else {
+            bottomSheet.style.transform = '';
+            bottomSheet.classList.add('show');
+        }
+    });
+}
+
+// --- UC-09: Restore draft on load ---
+const savedDraft = sessionStorage.getItem('messageDraft');
+if (savedDraft && messageInput) {
+    messageInput.value = savedDraft;
+    messageInput.style.height = 'auto';
+    messageInput.style.height = messageInput.scrollHeight + 'px';
+    sendBtn.classList.toggle('has-text', savedDraft.trim().length > 0);
+}
+
+// ========================================
+// WAVE 3 — Pull-to-Refresh, Smart Actions, Swipe
+// ========================================
+
+// --- Pull-to-Refresh (UC-06) ---
+const ptrIndicator = document.getElementById('ptrIndicator');
+let ptrStartY = 0;
+let ptrActive = false;
+let ptrPulling = false;
+
+if (chatContainer && ptrIndicator) {
+    chatContainer.addEventListener('touchstart', (e) => {
+        // Only activate if scrolled to top
+        if (chatContainer.scrollTop <= 0) {
+            ptrStartY = e.touches[0].clientY;
+            ptrActive = true;
+        }
+    }, { passive: true });
+
+    chatContainer.addEventListener('touchmove', (e) => {
+        if (!ptrActive) return;
+        const deltaY = e.touches[0].clientY - ptrStartY;
+
+        if (deltaY > 10 && chatContainer.scrollTop <= 0) {
+            ptrPulling = true;
+            const progress = Math.min(deltaY / 100, 1);
+            ptrIndicator.classList.add('pulling');
+            ptrIndicator.style.transform = `translateX(-50%) translateY(${Math.min(deltaY * 0.5, 60)}px)`;
+            ptrIndicator.style.opacity = progress;
+
+            // Rotate the icon based on pull distance
+            const svg = ptrIndicator.querySelector('svg');
+            if (svg) svg.style.transform = `rotate(${deltaY * 2}deg)`;
+        }
+    }, { passive: true });
+
+    chatContainer.addEventListener('touchend', () => {
+        if (!ptrActive || !ptrPulling) {
+            ptrActive = false;
+            return;
+        }
+
+        const currentY = parseFloat(ptrIndicator.style.opacity || 0);
+
+        if (currentY >= 0.8) {
+            // Trigger refresh
+            ptrIndicator.classList.add('refreshing');
+            ptrIndicator.classList.remove('pulling');
+            if (navigator.vibrate) navigator.vibrate(15);
+
+            loadSnapshot();
+            fetchAppState();
+            showToast('Refreshed', 'info');
+
+            setTimeout(() => {
+                ptrIndicator.classList.remove('refreshing');
+                ptrIndicator.style.transform = '';
+                ptrIndicator.style.opacity = '0';
+                const svg = ptrIndicator.querySelector('svg');
+                if (svg) svg.style.transform = '';
+            }, 1200);
+        } else {
+            // Cancel — snap back
+            ptrIndicator.classList.remove('pulling');
+            ptrIndicator.style.transform = '';
+            ptrIndicator.style.opacity = '0';
+            const svg = ptrIndicator.querySelector('svg');
+            if (svg) svg.style.transform = '';
+        }
+
+        ptrActive = false;
+        ptrPulling = false;
+    });
+}
+
+// --- Smart Quick Actions (UC-07) ---
+function updateSmartActions() {
+    const chatHtml = chatContent.innerHTML || '';
+    const chips = document.querySelectorAll('.action-chip');
+
+    // Reset all
+    chips.forEach(c => c.classList.remove('suggested'));
+
+    // Detect context from snapshot content
+    const hasError = /error|fail|exception|bug|crash/i.test(chatHtml);
+    const isWaiting = /generating|thinking|waiting|streaming/i.test(chatHtml);
+    const hasCode = chatContent.querySelectorAll('pre').length > 0;
+
+    chips.forEach(chip => {
+        const text = chip.textContent.trim().toLowerCase();
+        if (isWaiting && text.includes('continue')) {
+            chip.classList.add('suggested');
+        } else if (hasError && text.includes('fix')) {
+            chip.classList.add('suggested');
+        } else if (hasCode && text.includes('explain')) {
+            chip.classList.add('suggested');
+        }
+    });
+}
+
+// Run smart actions on every snapshot load
+const _origLoadSnapshot = loadSnapshot;
+// We'll call updateSmartActions after each snapshot by hooking into MutationObserver
+const smartActionObserver = new MutationObserver(() => {
+    updateSmartActions();
+});
+smartActionObserver.observe(chatContent, { childList: true, subtree: true });
+
+// --- Swipe-to-Dismiss History Cards (UC-03) ---
+function enableSwipeDismiss() {
+    const historyList = document.getElementById('historyList');
+    if (!historyList) return;
+
+    let swipeStartX = 0;
+    let swipeCard = null;
+
+    historyList.addEventListener('touchstart', (e) => {
+        const card = e.target.closest('.history-card');
+        if (!card) return;
+        swipeStartX = e.touches[0].clientX;
+        swipeCard = card;
+        card.classList.add('swiping');
+    }, { passive: true });
+
+    historyList.addEventListener('touchmove', (e) => {
+        if (!swipeCard) return;
+        const deltaX = e.touches[0].clientX - swipeStartX;
+        // Only allow left swipe
+        if (deltaX < 0) {
+            swipeCard.style.transform = `translateX(${deltaX}px)`;
+            swipeCard.style.opacity = Math.max(0.3, 1 + deltaX / 200);
+        }
+    }, { passive: true });
+
+    historyList.addEventListener('touchend', (e) => {
+        if (!swipeCard) return;
+        const deltaX = (e.changedTouches[0]?.clientX || swipeStartX) - swipeStartX;
+        swipeCard.classList.remove('swiping');
+
+        if (deltaX < -80) {
+            // Dismissed
+            if (navigator.vibrate) navigator.vibrate(10);
+            swipeCard.classList.add('dismissed');
+            swipeCard = null;
+        } else {
+            // Snap back
+            swipeCard.style.transform = '';
+            swipeCard.style.opacity = '';
+            swipeCard = null;
+        }
+    });
+}
+
+// Hook swipe dismiss into history rendering
+const _origShowChatHistory = showChatHistory;
+const origShowChatHistoryWrapper = showChatHistory;
+// Use MutationObserver on historyList to wire swipe after DOM updates
+const historyListEl = document.getElementById('historyList');
+if (historyListEl) {
+    const historyObserver = new MutationObserver(() => {
+        enableSwipeDismiss();
+    });
+    historyObserver.observe(historyListEl, { childList: true });
+}
 
 // --- Init ---
 connectWebSocket();

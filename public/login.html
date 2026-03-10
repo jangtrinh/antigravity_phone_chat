@@ -7,38 +7,46 @@
     <title>Login - Antigravity Phone Connect</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #0a0a0a;
-            --surface: #1a1a1a;
-            --primary: #3b82f6;
-            --text: #ffffff;
-            --text-muted: #a1a1aa;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
 
         body {
-            margin: 0;
-            padding: 0;
             background: var(--bg);
             color: var(--text);
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', -apple-system, sans-serif;
             display: flex;
             align-items: center;
             justify-content: center;
-            height: 100vh;
-            overflow: hidden;
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            padding: 20px;
         }
 
         .login-card {
             background: var(--surface);
-            padding: 2.5rem;
-            border-radius: 1.5rem;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-            width: 90%;
-            max-width: 400px;
+            padding: 2.5rem 2rem;
+            border-radius: 24px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06),
+                0 1px 3px rgba(0, 0, 0, 0.04);
+            width: 100%;
+            max-width: 380px;
             text-align: center;
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
             animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
@@ -54,90 +62,182 @@
             }
         }
 
+        .logo-icon {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 16px;
+            background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.25);
+        }
+
+        .logo-icon svg {
+            width: 28px;
+            height: 28px;
+            stroke: white;
+            stroke-width: 2;
+            fill: none;
+        }
+
         h1 {
-            font-size: 1.75rem;
-            margin-bottom: 0.5rem;
-            background: linear-gradient(135deg, #fff 0%, #a1a1aa 100%);
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+
+        h1 span {
+            background: linear-gradient(135deg, #8b5cf6, #3b82f6);
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
-            font-weight: 600;
         }
 
-        p {
+        .subtitle {
             color: var(--text-muted);
-            font-size: 0.95rem;
-            margin-bottom: 2.5rem;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+            line-height: 1.4;
         }
 
         .input-group {
             position: relative;
-            margin-bottom: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .input-icon svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
         }
 
         input {
             width: 100%;
-            padding: 1.1rem;
-            background: #262626;
-            border: 1px solid #333;
-            border-radius: 0.85rem;
-            color: #fff;
-            box-sizing: border-box;
+            padding: 14px 14px 14px 44px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            color: var(--text);
             outline: none;
             transition: all 0.3s;
             font-size: 1rem;
+            font-family: inherit;
+        }
+
+        input::placeholder {
+            color: var(--text-muted);
         }
 
         input:focus {
             border-color: var(--primary);
-            background: #2d2d2d;
-            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+            background: var(--surface);
         }
 
         button {
             width: 100%;
-            padding: 1.1rem;
+            padding: 14px;
             background: var(--primary);
             color: #fff;
             border: none;
-            border-radius: 0.85rem;
+            border-radius: 14px;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s;
             font-size: 1rem;
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+            font-family: inherit;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
         }
 
         button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35);
         }
 
         button:active {
             transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.2);
+        }
+
+        button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
         }
 
         .error {
-            color: #ef4444;
-            font-size: 0.9rem;
-            margin-top: 1.25rem;
+            color: #dc2626;
+            font-size: 0.85rem;
+            margin-top: 1rem;
             display: none;
-            padding: 0.75rem;
-            background: rgba(239, 68, 68, 0.1);
-            border-radius: 0.5rem;
+            padding: 10px 14px;
+            background: rgba(220, 38, 38, 0.06);
+            border: 1px solid rgba(220, 38, 38, 0.12);
+            border-radius: 10px;
+            text-align: left;
+        }
+
+        .footer-text {
+            margin-top: 1.5rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            opacity: 0.7;
+        }
+
+        .footer-text svg {
+            width: 12px;
+            height: 12px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+            vertical-align: -1px;
+            margin-right: 2px;
         }
     </style>
 </head>
 
 <body>
     <div class="login-card">
-        <h1>Antigravity</h1>
-        <p>Access chat from mobile network</p>
+        <div class="logo-icon">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                <path d="M2 17l10 5 10-5" />
+                <path d="M2 12l10 5 10-5" />
+            </svg>
+        </div>
+        <h1><span>Antigravity</span></h1>
+        <p class="subtitle">Connect to your AI session from mobile</p>
         <div class="input-group">
+            <span class="input-icon">
+                <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+            </span>
             <input type="password" id="password" placeholder="Enter password" autofocus>
         </div>
         <button id="loginBtn">Connect Securely</button>
         <div class="error" id="error">Invalid password. Please try again.</div>
+        <p class="footer-text">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+            End-to-end encrypted connection
+        </p>
     </div>
     <script>
         const btn = document.getElementById('loginBtn');
@@ -160,11 +260,13 @@
                 });
 
                 if (res.ok) {
-                    window.location.href = '/';
+                    btn.textContent = '✓ Connected';
+                    setTimeout(() => window.location.href = '/', 300);
                 } else {
                     error.style.display = 'block';
                     btn.disabled = false;
                     btn.textContent = 'Connect Securely';
+                    input.focus();
                 }
             } catch (e) {
                 error.textContent = 'Connection failed. Is the server running?';

@@ -50,6 +50,13 @@
         </div>
     </header>
 
+    <!-- Connection State Banner (UC-10) -->
+    <div class="connection-banner" id="connectionBanner">
+        <span id="connectionIcon">⟳</span>
+        <span id="connectionMsg">Reconnecting...</span>
+        <span id="connectionRetry"></span>
+    </div>
+
     <!-- Settings Bar -->
     <div class="settings-bar">
         <div class="setting-chip" id="modeBtn">
@@ -69,6 +76,13 @@
         <div class="setting-chip" id="syncStats" style="cursor: default; border: none; background: transparent;">
             <span id="statsText" style="font-size: 10px; opacity: 0.6;">Syncing...</span>
         </div>
+        <div class="setting-chip" id="refreshChip" style="margin-left: auto;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 4v6h-6" />
+                <path d="M1 20v-6h6" />
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+            </svg>
+        </div>
     </div>
 
     <!-- SSL Banner (shown when running HTTP) -->
@@ -80,10 +94,23 @@
 
     <!-- Chat Container -->
     <div class="chat-container" id="chatContainer">
+        <!-- Pull-to-Refresh Indicator (UC-06) -->
+        <div class="ptr-indicator" id="ptrIndicator">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 4v6h-6" />
+                <path d="M1 20v-6h6" />
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+            </svg>
+        </div>
         <div class="chat-content" id="chatContent">
-            <div class="loading-state">
-                <div class="loading-spinner"></div>
-                <p>Waiting for snapshot...</p>
+            <!-- Skeleton Loading (UC-04) -->
+            <div class="skeleton-container" id="skeletonLoader">
+                <div class="skeleton-block wide"></div>
+                <div class="skeleton-block narrow"></div>
+                <div class="skeleton-block medium"></div>
+                <div class="skeleton-block wide"></div>
+                <p class="skeleton-timeout-msg" id="skeletonTimeout" style="display:none">Still waiting for
+                    Antigravity...</p>
             </div>
         </div>
     </div>
@@ -122,9 +149,57 @@
                 </svg>
             </button>
         </div>
+        <span class="char-count" id="charCount"></span>
     </div>
 
-    <!-- Modals -->
+    <!-- Bottom Navigation Bar (UC-02) -->
+    <nav class="bottom-bar" id="bottomBar">
+        <button class="bottom-bar-item active" id="tabHome" aria-label="Home">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+            <span>Chat</span>
+        </button>
+        <button class="bottom-bar-item" id="tabHistory" aria-label="History">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <span>History</span>
+        </button>
+        <button class="bottom-bar-item" id="tabNewChat" aria-label="New Chat">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            <span>New</span>
+        </button>
+        <button class="bottom-bar-item" id="tabSettings" aria-label="Settings">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3" />
+                <path
+                    d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            <span>Settings</span>
+        </button>
+    </nav>
+
+    <!-- Bottom Sheet (UC-08) -->
+    <div class="bottom-sheet-overlay" id="bottomSheetOverlay"></div>
+    <div class="bottom-sheet" id="bottomSheet">
+        <div class="bottom-sheet-handle"></div>
+        <div class="bottom-sheet-title">Settings</div>
+        <div class="bottom-sheet-section" id="sheetModeSection">
+            <div class="bottom-sheet-section-label">Mode</div>
+            <!-- Options injected by JS -->
+        </div>
+        <div class="bottom-sheet-section" id="sheetModelSection">
+            <div class="bottom-sheet-section-label">Model</div>
+            <!-- Options injected by JS -->
+        </div>
+    </div>
+
+    <!-- Legacy Modals (kept for backward compat) -->
     <div class="modal-overlay" id="modalOverlay">
         <div class="modal-panel" id="modalPanel">
             <div class="modal-title" id="modalTitle">Select Option</div>
@@ -152,6 +227,9 @@
             <!-- Items injected here -->
         </div>
     </div>
+
+    <!-- Toast Container (UC-11) -->
+    <div class="toast-container" id="toastContainer"></div>
 
     <script src="js/app.js"></script>
 </body>

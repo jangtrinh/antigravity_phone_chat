@@ -1,18 +1,18 @@
 :root {
-    /* Premium Dark Theme Tokens */
-    --bg-app: #090e17;
-    --bg-panel: #131c2f;
-    --bg-input: #1e293b;
-    --border: rgba(255, 255, 255, 0.08);
-    --text-main: #f8fafc;
-    --text-muted: #94a3b8;
+    /* Premium Light Theme Tokens */
+    --bg-app: #f8fafc;
+    --bg-panel: #ffffff;
+    --bg-input: #f1f5f9;
+    --border: rgba(0, 0, 0, 0.08);
+    --text-main: #0f172a;
+    --text-muted: #64748b;
     --accent: #6366f1;
     --accent-hover: #4f46e5;
     --accent-gradient: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 100%);
-    --accent-glow: rgba(139, 92, 246, 0.25);
-    --success: #22c55e;
-    --warning: #f59e0b;
-    --error: #ef4444;
+    --accent-glow: rgba(99, 102, 241, 0.15);
+    --success: #16a34a;
+    --warning: #d97706;
+    --error: #dc2626;
 }
 
 * {
@@ -46,7 +46,7 @@ body {
 
 /* Header */
 .header {
-    background: rgba(30, 41, 59, 0.8);
+    background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     padding: 14px 16px;
@@ -71,6 +71,7 @@ body {
 .header h1 span {
     background: var(--accent-gradient);
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
@@ -92,12 +93,8 @@ body {
     text-transform: uppercase;
     letter-spacing: 0.5px;
     box-shadow: 0 0 10px rgba(239, 68, 68, 0.3);
+    /* Visibility controlled by .stop-btn.active in Wave 1 section */
     display: none;
-    /* Only show when needed or always show? User asked for feature 1 */
-    /* I'll make it always visible or toggleable */
-    display: flex;
-    align-items: center;
-    gap: 4px;
 }
 
 .stop-btn:active {
@@ -119,7 +116,7 @@ body {
 
 .refresh-btn:hover {
     color: var(--text-main);
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.06);
 }
 
 .refresh-btn svg {
@@ -178,7 +175,7 @@ body {
 
 .history-btn:hover {
     color: var(--text-main);
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.06);
 }
 
 .history-btn:active {
@@ -259,8 +256,8 @@ body {
     font-size: 11px;
     padding: 4px 8px;
     border-radius: 20px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.03);
+    border: 1px solid rgba(0, 0, 0, 0.08);
 }
 
 .status-dot {
@@ -337,10 +334,10 @@ body {
 }
 
 .action-chip {
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(0, 0, 0, 0.03);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(0, 0, 0, 0.08);
     color: var(--text-main);
     padding: 8px 18px;
     border-radius: 24px;
@@ -353,15 +350,15 @@ body {
 }
 
 .action-chip:hover {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.15);
+    background: rgba(0, 0, 0, 0.06);
+    border-color: rgba(0, 0, 0, 0.12);
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .action-chip:active {
     transform: scale(0.96);
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.08);
 }
 
 /* Input Section */
@@ -549,7 +546,7 @@ textarea::-webkit-scrollbar {
 
 /* Settings Bar */
 .settings-bar {
-    background: rgba(30, 41, 59, 0.6);
+    background: rgba(0, 0, 0, 0.04);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     padding: 10px 16px;
@@ -557,14 +554,14 @@ textarea::-webkit-scrollbar {
     align-items: center;
     gap: 10px;
     overflow-x: auto;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
     flex-shrink: 0;
     white-space: nowrap;
 }
 
 .setting-chip {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.03);
+    border: 1px solid rgba(0, 0, 0, 0.08);
     color: var(--text-main);
     padding: 6px 14px;
     border-radius: 20px;
@@ -704,7 +701,7 @@ textarea::-webkit-scrollbar {
     align-items: center;
     justify-content: space-between;
     padding: 16px;
-    background: rgba(30, 41, 59, 0.8);
+    background: rgba(0, 0, 0, 0.04);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
@@ -776,7 +773,7 @@ textarea::-webkit-scrollbar {
 
 .history-card {
     background: var(--bg-panel);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.06);
     border-radius: 14px;
     padding: 8px 10px;
     display: flex;
@@ -790,7 +787,7 @@ textarea::-webkit-scrollbar {
 .history-card:active {
     background: var(--bg-input);
     transform: scale(0.96);
-    border-color: rgba(255, 255, 255, 0.1);
+    border-color: rgba(0, 0, 0, 0.1);
 }
 
 .history-card-icon {
@@ -848,7 +845,7 @@ textarea::-webkit-scrollbar {
 .history-spinner {
     width: 40px;
     height: 40px;
-    border: 3px solid rgba(255, 255, 255, 0.05);
+    border: 3px solid rgba(0, 0, 0, 0.06);
     border-top-color: var(--accent);
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
@@ -877,4 +874,531 @@ textarea::-webkit-scrollbar {
 
 .mt-4 {
     margin-top: 24px;
+}
+
+/* ========================================
+   WAVE 1 — P0 Core UX Components
+   ======================================== */
+
+/* --- Toast Notification System (UC-11) --- */
+.toast-container {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 300;
+    pointer-events: none;
+    width: 90%;
+    max-width: 360px;
+}
+
+.toast {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.toast.success {
+    border-left: 3px solid var(--success);
+}
+
+.toast.error {
+    border-left: 3px solid var(--error);
+}
+
+.toast.info {
+    border-left: 3px solid var(--accent);
+}
+
+.toast-icon {
+    flex-shrink: 0;
+    font-size: 14px;
+}
+
+@keyframes toastIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes toastOut {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.95);
+    }
+}
+
+/* --- Skeleton Loading States (UC-04) --- */
+.skeleton-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px 16px;
+    min-height: 60vh;
+    justify-content: center;
+}
+
+.skeleton-block {
+    background: linear-gradient(90deg,
+            var(--bg-panel) 25%,
+            var(--bg-input) 50%,
+            var(--bg-panel) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+    border-radius: 12px;
+}
+
+.skeleton-block.wide {
+    height: 100px;
+    width: 100%;
+}
+
+.skeleton-block.narrow {
+    height: 40px;
+    width: 65%;
+    margin-left: auto;
+}
+
+.skeleton-block.medium {
+    height: 70px;
+    width: 85%;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+.skeleton-timeout-msg {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    padding: 12px;
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* Fade transition between skeleton and content */
+.chat-content.loaded {
+    animation: contentFadeIn 0.3s ease-out;
+}
+
+@keyframes contentFadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* --- Connection State Banner (UC-10) --- */
+.connection-banner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    transform: translateY(-100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 200;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.connection-banner.show {
+    transform: translateY(0);
+}
+
+.connection-banner.reconnecting {
+    background: linear-gradient(90deg, var(--warning), #d97706);
+    color: #000;
+}
+
+.connection-banner.connected {
+    background: linear-gradient(90deg, var(--success), #16a34a);
+    color: #fff;
+}
+
+.connection-banner.error {
+    background: linear-gradient(90deg, var(--error), #dc2626);
+    color: #fff;
+}
+
+.connection-banner-action {
+    background: rgba(0, 0, 0, 0.2);
+    border: none;
+    color: inherit;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-left: auto;
+}
+
+/* --- Compact Header (UC-01) --- */
+
+/* STOP button: hidden by default, shown contextually */
+.stop-btn {
+    display: none;
+}
+
+.stop-btn.active {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    animation: fadeIn 0.2s ease-out;
+}
+
+/* ========================================
+   WAVE 2 — P1 Navigation & Interaction
+   ======================================== */
+
+/* --- Header buttons hidden (moved to bottom bar) --- */
+.header .new-chat-btn,
+.header .history-btn,
+.header .refresh-btn {
+    display: none;
+}
+
+/* --- Bottom Navigation Bar (UC-02) --- */
+nav.bottom-bar {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-around;
+    align-items: center;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border);
+    padding: 6px 0;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+    flex-shrink: 0;
+}
+
+.bottom-bar.keyboard-open {
+    display: none;
+}
+
+.bottom-bar-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 500;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 6px 16px;
+    min-height: 48px;
+    min-width: 48px;
+    justify-content: center;
+    transition: color 0.2s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.bottom-bar-item.active {
+    color: var(--accent);
+}
+
+.bottom-bar-item:active {
+    transform: scale(0.9);
+}
+
+.bottom-bar-item svg {
+    width: 22px;
+    height: 22px;
+    stroke: currentColor;
+    stroke-width: 2;
+    fill: none;
+}
+
+.bottom-bar-item.active svg {
+    stroke-width: 2.5;
+}
+
+/* --- Bottom Sheet (UC-08) --- */
+.bottom-sheet-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(2px);
+    z-index: 2000;
+    display: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.bottom-sheet-overlay.show {
+    display: block;
+    opacity: 1;
+}
+
+.bottom-sheet {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--bg-panel);
+    border-radius: 20px 20px 0 0;
+    z-index: 2001;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    max-height: 70vh;
+    overflow-y: auto;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+.bottom-sheet.show {
+    transform: translateY(0);
+}
+
+.bottom-sheet-handle {
+    width: 36px;
+    height: 4px;
+    background: var(--text-muted);
+    border-radius: 2px;
+    margin: 10px auto 8px;
+    opacity: 0.4;
+}
+
+.bottom-sheet-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-main);
+    padding: 8px 20px 16px;
+}
+
+.bottom-sheet-section {
+    padding: 0 16px 16px;
+}
+
+.bottom-sheet-section-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0 4px 8px;
+}
+
+.bottom-sheet-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text-main);
+    font-size: 14px;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.bottom-sheet-option:active {
+    background: rgba(0, 0, 0, 0.03);
+    transform: scale(0.98);
+}
+
+.bottom-sheet-option.selected {
+    background: var(--accent-glow);
+    border: 1px solid rgba(139, 92, 246, 0.3);
+}
+
+.bottom-sheet-option-radio {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+}
+
+.bottom-sheet-option.selected .bottom-sheet-option-radio {
+    border-color: var(--accent);
+    background: var(--accent);
+}
+
+.bottom-sheet-option.selected .bottom-sheet-option-radio::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fff;
+}
+
+/* --- Enhanced Code Blocks (UC-05) --- */
+/* These are injected into the dark mode overrides in app.js */
+
+/* --- Enhanced Input (UC-09) --- */
+.char-count {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: right;
+    padding: 0 20px;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+}
+
+.send-btn.has-text {
+    box-shadow: 0 4px 16px var(--accent-glow);
+    animation: sendPulse 2s ease-in-out infinite;
+}
+
+@keyframes sendPulse {
+
+    0%,
+    100% {
+        box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    50% {
+        box-shadow: 0 4px 20px rgba(139, 92, 246, 0.5);
+    }
+}
+
+/* --- Settings bar: move Mode/Model to bottom sheet --- */
+.settings-bar .setting-chip#modeBtn,
+.settings-bar .setting-chip#modelBtn {
+    display: none;
+}
+
+/* Adjust FAB position above bottom bar */
+.fab {
+    bottom: 140px;
+}
+
+/* Adjust toast position above bottom bar */
+.toast-container {
+    bottom: 130px;
+}
+
+/* ========================================
+   WAVE 3 — P2 Polish
+   ======================================== */
+
+/* --- Pull-to-Refresh (UC-06) --- */
+.ptr-indicator {
+    position: absolute;
+    top: -50px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--bg-panel);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s, opacity 0.3s;
+    opacity: 0;
+    z-index: 10;
+}
+
+.ptr-indicator.pulling {
+    opacity: 1;
+}
+
+.ptr-indicator.refreshing {
+    opacity: 1;
+    transform: translateX(-50%) translateY(60px);
+}
+
+.ptr-indicator svg {
+    width: 20px;
+    height: 20px;
+    stroke: var(--accent);
+    stroke-width: 2;
+    fill: none;
+}
+
+.ptr-indicator.refreshing svg {
+    animation: spin 0.8s linear infinite;
+}
+
+/* --- Swipe-to-Dismiss History (UC-03) --- */
+.history-card {
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.history-card.swiping {
+    transition: none;
+}
+
+.history-card.dismissed {
+    transform: translateX(-100%);
+    opacity: 0;
+    max-height: 0;
+    padding: 0;
+    margin: 0;
+    border: none;
+    overflow: hidden;
+    transition: transform 0.3s, opacity 0.3s, max-height 0.3s 0.1s, padding 0.3s 0.1s;
+}
+
+/* --- Smart Quick Actions (UC-07) --- */
+.action-chip.suggested {
+    border-color: var(--accent);
+    background: var(--accent-glow);
+    font-weight: 600;
+}
+
+.action-chip.suggested::before {
+    content: '✦ ';
+    font-size: 10px;
 }
