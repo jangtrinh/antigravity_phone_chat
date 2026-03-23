@@ -43,6 +43,25 @@
     --font-xl: 18px;
 }
 
+/* Dark Mode */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-app: #0f172a;
+        --bg-panel: #1e293b;
+        --bg-input: #334155;
+        --border: rgba(255, 255, 255, 0.08);
+        --text-main: #f1f5f9;
+        --text-muted: #94a3b8;
+        --accent: #818cf8;
+        --accent-hover: #6366f1;
+        --accent-gradient: linear-gradient(135deg, #a78bfa 0%, #60a5fa 100%);
+        --accent-glow: rgba(129, 140, 248, 0.2);
+        --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+        --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -1515,4 +1534,194 @@ button.action-chip {
     cursor: pointer;
     font-family: inherit;
     font-size: var(--font-md);
+}
+
+/* ========================================
+   WAVE 5 — Dark Mode Component Overrides
+   ======================================== */
+
+@media (prefers-color-scheme: dark) {
+    body {
+        background: var(--bg-app);
+        color: var(--text-main);
+    }
+
+    .header {
+        background: rgba(15, 23, 42, 0.95);
+        border-bottom-color: var(--border);
+    }
+
+    .settings-bar {
+        background: rgba(15, 23, 42, 0.95);
+        border-bottom-color: var(--border);
+    }
+
+    .action-chip,
+    .setting-chip {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: var(--border);
+        color: var(--text-main);
+    }
+
+    .action-chip:hover,
+    .setting-chip:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .action-chip:active,
+    .setting-chip.active {
+        background: var(--accent-glow);
+    }
+
+    .status-badge {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: var(--border);
+    }
+
+    .bottom-bar {
+        background: rgba(15, 23, 42, 0.95);
+        border-top-color: var(--border);
+    }
+
+    .bottom-sheet {
+        background: var(--bg-panel);
+    }
+
+    .bottom-sheet-option:hover {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .bottom-sheet-option.selected {
+        background: var(--accent-glow);
+    }
+
+    .modal-panel {
+        background: var(--bg-panel);
+    }
+
+    /* History layer dark overrides */
+    .history-layer {
+        background: var(--bg-app);
+    }
+
+    .history-header {
+        border-bottom-color: var(--border);
+    }
+
+    .history-card {
+        background: var(--bg-panel);
+        border-color: var(--border);
+    }
+
+    .history-card:active {
+        background: var(--bg-input);
+    }
+
+    .history-card-icon {
+        background: linear-gradient(135deg, rgba(129, 140, 248, 0.15), rgba(96, 165, 250, 0.05));
+        border-color: rgba(129, 140, 248, 0.2);
+    }
+
+    /* Input dark overrides */
+    .input-wrapper {
+        background: var(--bg-input);
+        border-color: var(--border);
+    }
+
+    .input-section {
+        background: var(--bg-app);
+    }
+
+    /* SSL Banner */
+    .ssl-banner {
+        background: linear-gradient(90deg, #92400e, #b45309);
+    }
+
+    /* Connection banner */
+    .connection-banner {
+        background: var(--bg-panel);
+        border-bottom-color: var(--border);
+    }
+
+    /* Toast dark */
+    .toast {
+        background: var(--bg-panel);
+        color: var(--text-main);
+        border-color: var(--border);
+    }
+
+    /* FAB */
+    .fab {
+        background: var(--bg-panel);
+        box-shadow: var(--shadow-md);
+    }
+}
+
+/* ========================================
+   WAVE 5 — Desktop 2-Column Layout
+   ======================================== */
+
+@media (min-width: 769px) {
+    body {
+        max-width: none;
+        display: grid;
+        grid-template-columns: 1fr 480px;
+        grid-template-rows: 1fr;
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    /* Left panel — info/branding */
+    body::before {
+        content: '';
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: var(--bg-app);
+        border-right: 1px solid var(--border);
+    }
+
+    /* Right panel — the mobile app */
+    .header,
+    .settings-bar,
+    .chat-container,
+    .quick-actions,
+    .input-section,
+    .bottom-bar,
+    .history-layer,
+    .bottom-sheet,
+    .bottom-sheet-overlay,
+    .modal-overlay,
+    .toast-container,
+    .connection-banner,
+    .ssl-banner,
+    .fab {
+        grid-column: 2;
+    }
+
+    .bottom-bar {
+        left: auto !important;
+        right: 0 !important;
+        width: 480px !important;
+    }
+
+    .history-layer,
+    .bottom-sheet-overlay {
+        left: auto;
+        right: 0;
+        width: 480px;
+    }
+
+    .bottom-sheet {
+        left: auto;
+        right: 0;
+        width: 480px;
+    }
+
+    .modal-overlay {
+        left: auto;
+        right: 0;
+        width: 480px;
+    }
 }
