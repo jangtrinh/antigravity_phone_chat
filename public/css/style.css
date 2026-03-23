@@ -13,6 +13,34 @@
     --success: #16a34a;
     --warning: #d97706;
     --error: #dc2626;
+
+    /* Radius Scale */
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-xl: 24px;
+    --radius-full: 50%;
+
+    /* Shadow Scale */
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.12);
+    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.16);
+
+    /* Spacing Scale */
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 12px;
+    --spacing-lg: 16px;
+    --spacing-xl: 20px;
+    --spacing-2xl: 24px;
+
+    /* Font Size Scale */
+    --font-xs: 10px;
+    --font-sm: 11px;
+    --font-base: 13px;
+    --font-md: 14px;
+    --font-lg: 16px;
+    --font-xl: 18px;
 }
 
 * {
@@ -90,7 +118,7 @@ body {
     padding: 4px 8px;
     font-size: 11px;
     font-weight: 600;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -109,7 +137,7 @@ body {
     color: var(--text-muted);
     cursor: pointer;
     padding: 10px;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -138,7 +166,7 @@ body {
     color: #fff;
     cursor: pointer;
     padding: 7px;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -170,7 +198,7 @@ body {
     color: var(--text-muted);
     cursor: pointer;
     padding: 4px;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -234,7 +262,7 @@ body {
     color: #fff;
     border: none;
     padding: 12px 28px;
-    border-radius: 12px;
+    border-radius: var(--radius-md);
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;
@@ -259,7 +287,7 @@ body {
     gap: 6px;
     font-size: 11px;
     padding: 4px 8px;
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
     background: rgba(0, 0, 0, 0.03);
     border: 1px solid rgba(0, 0, 0, 0.08);
 }
@@ -344,8 +372,8 @@ body {
     border: 1px solid rgba(0, 0, 0, 0.08);
     color: var(--text-main);
     padding: 12px 18px;
-    border-radius: 24px;
-    font-size: 13px;
+    border-radius: var(--radius-xl);
+    font-size: var(--font-base);
     font-weight: 500;
     cursor: pointer;
     white-space: nowrap;
@@ -389,7 +417,7 @@ body {
     background-color: var(--bg-input);
     padding: 4px 4px 4px 16px;
     /* Reduced vertical padding */
-    border-radius: 24px;
+    border-radius: var(--radius-xl);
     border: 1px solid var(--border);
     transition: all 0.2s;
     min-height: 48px;
@@ -405,28 +433,24 @@ body {
     box-shadow: 0 0 16px var(--accent-glow) !important;
 }
 
-textarea {
+.input-wrapper textarea {
     flex: 1;
-    /* NUCLEAR OPTION for cleanup */
-    background-color: transparent !important;
-    background: rgba(0, 0, 0, 0) !important;
-    background-image: none !important;
-    border: none !important;
-    color: var(--text-main) !important;
+    background-color: transparent;
+    background: transparent;
+    background-image: none;
+    border: none;
+    color: var(--text-main);
     padding: 10px 0;
-    /* Vertical center visual */
-    font-size: 16px;
+    font-size: var(--font-lg);
     font-family: inherit;
     resize: none;
     min-height: 24px;
-    /* Matches line height */
     max-height: 160px;
     line-height: 1.5;
     opacity: 1;
     margin: 0;
-    outline: none !important;
-    box-shadow: none !important;
-    /* Vendor Resets */
+    outline: none;
+    box-shadow: none;
     -webkit-appearance: none;
     -moz-appearance: none;
     appearance: none;
@@ -459,7 +483,7 @@ textarea::-webkit-scrollbar {
     color: #ffffff;
     width: 44px;
     height: 44px;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -571,8 +595,8 @@ textarea::-webkit-scrollbar {
     border: 1px solid rgba(0, 0, 0, 0.08);
     color: var(--text-main);
     padding: 10px 14px;
-    border-radius: 20px;
-    font-size: 13px;
+    border-radius: var(--radius-lg);
+    font-size: var(--font-base);
     cursor: pointer;
     white-space: nowrap;
     transition: all 0.2s;
@@ -613,8 +637,8 @@ textarea::-webkit-scrollbar {
     background: var(--bg-panel);
     width: 100%;
     max-width: 500px;
-    border-radius: 20px 20px 0 0;
-    padding: 20px;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding: var(--spacing-xl);
     animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     max-height: 80vh;
     overflow-y: auto;
@@ -765,8 +789,8 @@ textarea::-webkit-scrollbar {
     background: var(--accent-gradient);
     color: white;
     border: none;
-    border-radius: 14px;
-    padding: 14px 24px;
+    border-radius: var(--radius-md);
+    padding: var(--radius-md) var(--spacing-2xl);
     font-size: 15px;
     font-weight: 600;
     display: flex;
@@ -798,14 +822,14 @@ textarea::-webkit-scrollbar {
 .history-card {
     background: var(--bg-panel);
     border: 1px solid rgba(0, 0, 0, 0.06);
-    border-radius: 14px;
-    padding: 8px 10px;
+    border-radius: var(--radius-md);
+    padding: var(--spacing-sm) 10px;
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: var(--spacing-lg);
     cursor: pointer;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--shadow-sm);
 }
 
 .history-card:active {
@@ -817,7 +841,7 @@ textarea::-webkit-scrollbar {
 .history-card-icon {
     width: 40px;
     height: 40px;
-    border-radius: 12px;
+    border-radius: var(--radius-md);
     background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(37, 99, 235, 0.05));
     border: 1px solid rgba(59, 130, 246, 0.2);
     color: var(--accent);
@@ -1215,7 +1239,7 @@ nav.bottom-bar {
     left: 0;
     right: 0;
     background: var(--bg-panel);
-    border-radius: 20px 20px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     z-index: 2001;
     transform: translateY(100%);
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1260,13 +1284,13 @@ nav.bottom-bar {
 .bottom-sheet-option {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 12px 16px;
-    border-radius: 12px;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md) var(--spacing-lg);
+    border-radius: var(--radius-md);
     cursor: pointer;
     transition: all 0.2s;
     color: var(--text-main);
-    font-size: 14px;
+    font-size: var(--font-md);
     -webkit-tap-highlight-color: transparent;
 }
 
@@ -1424,5 +1448,71 @@ nav.bottom-bar {
 
 .action-chip.suggested::before {
     content: '✦ ';
-    font-size: 10px;
+    font-size: var(--font-xs);
+}
+
+/* ========================================
+   WAVE 4 — Audit Fixes
+   ======================================== */
+
+/* --- Focus Visible (Accessibility) --- */
+.bottom-bar-item:focus-visible,
+.action-chip:focus-visible,
+.send-btn:focus-visible,
+.setting-chip:focus-visible,
+.new-chat-btn:focus-visible,
+.stop-btn:focus-visible,
+.history-btn:focus-visible,
+.refresh-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* --- Debug-Only Utility --- */
+.debug-only {
+    display: none !important;
+}
+
+.debug-only.show {
+    display: flex !important;
+}
+
+/* --- Action Chip Button Reset --- */
+button.action-chip {
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+}
+
+/* --- Inline style replacements --- */
+.stats-chip {
+    cursor: default;
+    border: none;
+    background: transparent;
+}
+
+.stats-text {
+    font-size: var(--font-xs);
+    opacity: 0.6;
+}
+
+.refresh-chip-end {
+    margin-left: auto;
+}
+
+/* --- Modal Action Styles --- */
+.modal-actions {
+    margin-top: var(--spacing-xl);
+    text-align: center;
+}
+
+.modal-cancel-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: var(--font-md);
 }

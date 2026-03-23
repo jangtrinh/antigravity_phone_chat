@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
@@ -21,27 +21,8 @@
         </h1>
 
         <div class="header-controls">
-            <button class="new-chat-btn" id="newChatBtn" aria-label="New Chat" title="New Chat (Ctrl+Shift+L)">
-                <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                </svg>
-            </button>
-            <button class="history-btn" id="historyBtn" aria-label="Chat History" title="Past Conversations">
-                <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <polyline points="12 6 12 12 16 14"></polyline>
-                </svg>
-            </button>
             <button class="stop-btn" id="stopBtn" aria-label="STOP">
                 <span>STOP</span>
-            </button>
-            <button class="refresh-btn" id="refreshBtn" aria-label="Refresh">
-                <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M23 4v6h-6"></path>
-                    <path d="M1 20v-6h6"></path>
-                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-                </svg>
             </button>
             <div class="status-badge">
                 <div class="status-dot disconnected" id="statusDot"></div>
@@ -73,10 +54,10 @@
             </svg>
             <span id="modelText">Select Model</span>
         </div>
-        <div class="setting-chip" id="syncStats" style="cursor: default; border: none; background: transparent;">
-            <span id="statsText" style="font-size: 10px; opacity: 0.6;">Syncing...</span>
+        <div class="setting-chip stats-chip debug-only" id="syncStats">
+            <span class="stats-text" id="statsText">Syncing...</span>
         </div>
-        <div class="setting-chip" id="refreshChip" style="margin-left: auto;">
+        <div class="setting-chip refresh-chip-end" id="refreshChip">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M23 4v6h-6" />
                 <path d="M1 20v-6h6" />
@@ -124,15 +105,11 @@
 
     <!-- Quick Actions -->
     <div class="quick-actions">
-        <div class="action-chip" onclick="quickAction('Continue')">Continue
-        </div>
-        <div class="action-chip" onclick="quickAction('Explain this code in detailed and elaborate manner.')">Explain
-        </div>
-        <div class="action-chip" onclick="quickAction('Please fix the bugs in this code...')">Fix Bugs
-        </div>
-        <div class="action-chip" onclick="quickAction('Please create or update documentation for this code.')">Create
-            Docs
-        </div>
+        <button class="action-chip" onclick="quickAction('Continue')">Continue</button>
+        <button class="action-chip" onclick="quickAction('Explain this code in detailed and elaborate manner.')">Explain</button>
+        <button class="action-chip" onclick="quickAction('Please fix the bugs in this code...')">Fix Bugs</button>
+        <button class="action-chip" onclick="quickAction('Please create or update documentation for this code.')">Create
+            Docs</button>
     </div>
 
     <!-- Input Section -->
@@ -204,9 +181,8 @@
         <div class="modal-panel" id="modalPanel">
             <div class="modal-title" id="modalTitle">Select Option</div>
             <div id="modalList"></div>
-            <div style="margin-top:20px; text-align:center;">
-                <button onclick="closeModal()"
-                    style="background:transparent; border:none; color:var(--text-muted); padding:10px;">Cancel</button>
+            <div class="modal-actions">
+                <button class="modal-cancel-btn" onclick="closeModal()">Cancel</button>
             </div>
         </div>
     </div>

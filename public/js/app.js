@@ -6,10 +6,7 @@ const sendBtn = document.getElementById('sendBtn');
 const scrollToBottomBtn = document.getElementById('scrollToBottom');
 const statusDot = document.getElementById('statusDot');
 const statusText = document.getElementById('statusText');
-const refreshBtn = document.getElementById('refreshBtn');
 const stopBtn = document.getElementById('stopBtn');
-const newChatBtn = document.getElementById('newChatBtn');
-const historyBtn = document.getElementById('historyBtn');
 
 const modeBtn = document.getElementById('modeBtn');
 const modelBtn = document.getElementById('modelBtn');
@@ -35,6 +32,13 @@ let firstSnapshotLoaded = false; // Track if we've gotten our first snapshot
 let skeletonTimeoutId = null; // Timer for "Still waiting" message
 let wsRetryCount = 0; // WebSocket reconnection counter
 let connectionBannerTimeout = null; // Auto-hide timer for connection banner
+
+// --- Debug Mode (show stats with ?debug=true) ---
+const DEBUG = new URLSearchParams(location.search).has('debug');
+if (DEBUG) {
+    const debugEls = document.querySelectorAll('.debug-only');
+    debugEls.forEach(el => el.classList.add('show'));
+}
 
 // --- Connection Banner Elements ---
 const connectionBanner = document.getElementById('connectionBanner');
@@ -284,11 +288,14 @@ function hideSkeleton() {
 // --- Rendering ---
 async function loadSnapshot() {
     try {
-        // Add spin animation to refresh button
-        const icon = refreshBtn.querySelector('svg');
-        icon.classList.remove('spin-anim');
-        void icon.offsetWidth; // trigger reflow
-        icon.classList.add('spin-anim');
+        // Add spin animation to refresh chip
+        const refreshChip = document.getElementById('refreshChip');
+        const icon = refreshChip?.querySelector('svg');
+        if (icon) {
+            icon.classList.remove('spin-anim');
+            void icon.offsetWidth; // trigger reflow
+            icon.classList.add('spin-anim');
+        }
 
         const response = await fetchWithAuth('/snapshot');
         if (!response.ok) {
@@ -782,11 +789,13 @@ async function sendMessage() {
 // --- Event Listeners ---
 sendBtn.addEventListener('click', sendMessage);
 
-refreshBtn.addEventListener('click', () => {
-    // Refresh both Chat and State (Mode/Model)
-    loadSnapshot();
-    fetchAppState(); // PRIORITY: Sync from Desktop
-});
+const refreshChipEl = document.getElementById('refreshChip');
+if (refreshChipEl) {
+    refreshChipEl.addEventListener('click', () => {
+        loadSnapshot();
+        fetchAppState();
+    });
+}
 
 messageInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -909,8 +918,11 @@ stopBtn.addEventListener('click', async () => {
 
 // --- New Chat Logic ---
 async function startNewChat() {
-    newChatBtn.style.opacity = '0.5';
-    newChatBtn.style.pointerEvents = 'none';
+    const newChatTab = document.getElementById('tabNewChat');
+    if (newChatTab) {
+        newChatTab.style.opacity = '0.5';
+        newChatTab.style.pointerEvents = 'none';
+    }
 
     try {
         const res = await fetchWithAuth('/new-chat', { method: 'POST' });
@@ -932,12 +944,14 @@ async function startNewChat() {
     }
 
     setTimeout(() => {
-        newChatBtn.style.opacity = '1';
-        newChatBtn.style.pointerEvents = 'auto';
+        if (newChatTab) {
+            newChatTab.style.opacity = '1';
+            newChatTab.style.pointerEvents = 'auto';
+        }
     }, 500);
 }
 
-newChatBtn.addEventListener('click', startNewChat);
+// startNewChat is called by bottom bar tab handler (tabNewChat)
 
 // --- Chat History Logic ---
 async function showChatHistory() {
@@ -952,7 +966,6 @@ async function showChatHistory() {
         </div>
     `;
     historyLayer.classList.add('show');
-    historyBtn.style.opacity = '1';
 
     try {
         const res = await fetchWithAuth('/chat-history');
@@ -1056,7 +1069,7 @@ function hideChatHistory() {
     }
 }
 
-historyBtn.addEventListener('click', showChatHistory);
+// historyBtn click moved to bottom bar tab handler (tabHistory)
 
 // --- Select Chat from History ---
 async function selectChat(title) {
