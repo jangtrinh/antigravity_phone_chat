@@ -41,6 +41,8 @@ body {
     flex-direction: column;
     overflow: hidden;
     /* Keep internal scroll */
+    max-width: 480px;
+    margin: 0 auto;
 }
 
 
@@ -106,12 +108,14 @@ body {
     border: none;
     color: var(--text-muted);
     cursor: pointer;
-    padding: 4px;
-    border-radius: 4px;
+    padding: 10px;
+    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
     transition: all 0.2s;
+    min-width: 44px;
+    min-height: 44px;
 }
 
 .refresh-btn:hover {
@@ -339,7 +343,7 @@ body {
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(0, 0, 0, 0.08);
     color: var(--text-main);
-    padding: 8px 18px;
+    padding: 12px 18px;
     border-radius: 24px;
     font-size: 13px;
     font-weight: 500;
@@ -347,6 +351,9 @@ body {
     white-space: nowrap;
     transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    min-height: 44px;
+    display: flex;
+    align-items: center;
 }
 
 .action-chip:hover {
@@ -405,7 +412,7 @@ textarea {
     background: rgba(0, 0, 0, 0) !important;
     background-image: none !important;
     border: none !important;
-    color: #ffffff !important;
+    color: var(--text-main) !important;
     padding: 10px 0;
     /* Vertical center visual */
     font-size: 16px;
@@ -431,7 +438,7 @@ textarea {
 textarea:-webkit-autofill,
 textarea:-webkit-autofill:hover,
 textarea:-webkit-autofill:focus {
-    -webkit-text-fill-color: #ffffff;
+    -webkit-text-fill-color: var(--text-main);
     -webkit-box-shadow: 0 0 0px 1000px var(--bg-input) inset;
     transition: background-color 5000s ease-in-out 0s;
 }
@@ -450,8 +457,8 @@ textarea::-webkit-scrollbar {
     background: var(--accent-gradient);
     border: none;
     color: #ffffff;
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -460,7 +467,7 @@ textarea::-webkit-scrollbar {
     transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     flex-shrink: 0;
     align-self: flex-end;
-    margin-bottom: 2px;
+    margin-bottom: 0;
     box-shadow: 0 4px 12px var(--accent-glow);
 }
 
@@ -563,7 +570,7 @@ textarea::-webkit-scrollbar {
     background: rgba(0, 0, 0, 0.03);
     border: 1px solid rgba(0, 0, 0, 0.08);
     color: var(--text-main);
-    padding: 6px 14px;
+    padding: 10px 14px;
     border-radius: 20px;
     font-size: 13px;
     cursor: pointer;
@@ -572,6 +579,7 @@ textarea::-webkit-scrollbar {
     display: flex;
     align-items: center;
     gap: 6px;
+    min-height: 44px;
 }
 
 .setting-chip:active {
@@ -692,6 +700,22 @@ textarea::-webkit-scrollbar {
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Desktop: constrain fixed layers to body max-width */
+@media (min-width: 481px) {
+
+    .history-layer,
+    .bottom-sheet-overlay {
+        left: calc(50% - 240px);
+        right: calc(50% - 240px);
+    }
+
+    .bottom-bar {
+        left: calc(50% - 240px) !important;
+        right: calc(50% - 240px) !important;
+        width: 480px !important;
+    }
+}
+
 .history-layer.show {
     transform: translateX(0);
 }
@@ -738,7 +762,7 @@ textarea::-webkit-scrollbar {
 }
 
 .history-new-btn {
-    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    background: var(--accent-gradient);
     color: white;
     border: none;
     border-radius: 14px;
@@ -750,14 +774,14 @@ textarea::-webkit-scrollbar {
     gap: 8px;
     width: 100%;
     justify-content: center;
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    box-shadow: 0 4px 12px var(--accent-glow);
     cursor: pointer;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .history-new-btn:active {
     transform: scale(0.97);
-    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
+    box-shadow: 0 2px 8px var(--accent-glow);
 }
 
 .history-new-btn svg {
