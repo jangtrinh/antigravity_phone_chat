@@ -40,13 +40,13 @@
 
     <!-- Settings Bar -->
     <div class="settings-bar">
-        <div class="setting-chip" id="modeBtn">
+        <div class="setting-chip" id="modeBtn" role="button" aria-label="Switch mode" tabindex="0">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
             </svg>
             <span id="modeText">Fast</span>
         </div>
-        <div class="setting-chip" id="modelBtn">
+        <div class="setting-chip" id="modelBtn" role="button" aria-label="Select model" tabindex="0">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="10" />
                 <path d="M12 16v-4" />
@@ -57,7 +57,7 @@
         <div class="setting-chip stats-chip debug-only" id="syncStats">
             <span class="stats-text" id="statsText">Syncing...</span>
         </div>
-        <div class="setting-chip refresh-chip-end" id="refreshChip">
+        <div class="setting-chip refresh-chip-end" id="refreshChip" role="button" aria-label="Refresh" tabindex="0">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M23 4v6h-6" />
                 <path d="M1 20v-6h6" />

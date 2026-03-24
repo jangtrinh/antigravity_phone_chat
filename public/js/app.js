@@ -893,10 +893,19 @@ scrollToBottomBtn.addEventListener('click', () => {
 
 // --- Quick Actions ---
 function quickAction(text) {
+    // Find the chip that was clicked via event bubbling
+    const chip = event?.target?.closest?.('.action-chip');
+    if (chip) {
+        chip.classList.add('loading');
+        // Clear loading state after send cycle
+        setTimeout(() => chip.classList.remove('loading'), 2500);
+    }
+
     messageInput.value = text;
     messageInput.style.height = 'auto';
     messageInput.style.height = messageInput.scrollHeight + 'px';
-    messageInput.focus();
+    // Auto-send for quick actions
+    sendMessage();
 }
 
 // --- Stop Logic ---

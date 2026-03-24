@@ -96,8 +96,8 @@ body {
 /* Header */
 .header {
     background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     padding: 14px 16px;
     border-bottom: 1px solid var(--border);
     display: flex;
@@ -386,8 +386,8 @@ body {
 
 .action-chip {
     background: rgba(0, 0, 0, 0.03);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border: 1px solid rgba(0, 0, 0, 0.08);
     color: var(--text-main);
     padding: 12px 18px;
@@ -543,7 +543,7 @@ textarea::-webkit-scrollbar {
 /* Floating Action Button (Scroll Down) */
 .fab {
     position: fixed;
-    bottom: 90px;
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
     right: 20px;
     width: 44px;
     height: 44px;
@@ -597,8 +597,8 @@ textarea::-webkit-scrollbar {
 /* Settings Bar */
 .settings-bar {
     background: rgba(0, 0, 0, 0.04);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     padding: 10px 16px;
     display: flex;
     align-items: center;
@@ -1724,4 +1724,43 @@ button.action-chip {
         right: 0;
         width: 480px;
     }
+}
+
+/* ========================================
+   WAVE 6 — Polish & Performance
+   ======================================== */
+
+/* --- will-change hints for GPU-accelerated animations --- */
+.fab,
+.bottom-sheet,
+.history-layer {
+    will-change: transform, opacity;
+}
+
+.history-card {
+    will-change: transform;
+}
+
+/* --- Quick Action Loading State --- */
+.action-chip.loading {
+    pointer-events: none;
+    opacity: 0.6;
+    position: relative;
+}
+
+.action-chip.loading::after {
+    content: '';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--text-muted);
+    border-top-color: var(--accent);
+    border-radius: var(--radius-full);
+    animation: chipSpin 0.6s linear infinite;
+    margin-left: 6px;
+    vertical-align: middle;
+}
+
+@keyframes chipSpin {
+    to { transform: rotate(360deg); }
 }
